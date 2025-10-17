@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive English Quiz - Mr. Alaa El-Naggar</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50; /* Green */
+            --secondary-color: #2196F3; /* Blue */
+            --gradient-start: #e0f7fa; /* Light Cyan */
+            --gradient-end: #bbdefb; /* Light Blue */
+            --card-bg: #ffffff;
+            --correct-color: #4CAF50;
+            --wrong-color: #F44336;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(90deg, #673AB7, #9C27B0);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border-radius: 0 0 15px 15px;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            margin-top: 5px;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        /* Input and Timer Bar */
+        #top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        #student-name-input {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            flex-grow: 1;
+            margin-right: 15px;
+            font-size: 1em;
+            max-width: 300px;
+        }
+
+        #timer {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--wrong-color);
+            background-color: #ffeeee;
+            padding: 8px 15px;
+            border-radius: 5px;
+            box-shadow: inset 0 0 5px rgba(244, 67, 54, 0.5);
+            min-width: 100px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            #top-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            #student-name-input {
+                margin-bottom: 10px;
+                margin-right: 0;
+                max-width: 100%;
+            }
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--card-bg);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .question-card h3 {
+            color: #673AB7;
+            margin-top: 0;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .options label, .text-entry-label {
+            display: block;
+            background-color: #f8f8f8;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            border: 1px solid #eee;
+        }
+
+        .options label:hover {
+            background-color: #e0f7fa;
+            border-color: var(--secondary-color);
+        }
+
+        .options input[type="radio"] {
+            margin-right: 10px;
+            accent-color: var(--primary-color);
+        }
+
+        /* Text Entry Styles */
+        .text-entry-container input[type="text"] {
+            width: 98%;
+            padding: 12px;
+            margin-top: 5px;
+            border-radius: 8px;
+            border: 2px solid #ccc;
+            transition: border-color 0.3s;
+            font-size: 1em;
+        }
+
+        .text-entry-container input[type="text"]:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+        }
+
+        /* Finish Button */
+        #finish-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-color);
+            color: white;
+            font-size: 1.5em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s, box-shadow 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-top: 30px;
+        }
+
+        #finish-btn:hover {
+            background-color: #43A047;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        #finish-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Results Section */
+        #results-container {
+            margin-top: 30px;
+            padding: 25px;
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            display: none;
+        }
+
+        #score-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        #feedback {
+            font-size: 1.8em;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        /* WhatsApp Button */
+        #whatsapp-btn {
+            padding: 12px 25px;
+            background-color: #25D366;
+            color: white;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            display: none;
+            margin: 15px auto 0;
+        }
+
+        #whatsapp-btn:hover {
+            background-color: #1EBE57;
+            transform: scale(1.05);
+        }
+
+        /* Highlighting */
+        .highlight-correct {
+            background-color: #e8f5e9 !important; /* Lighter Green */
+            border-left: 5px solid var(--correct-color) !important;
+        }
+
+        .highlight-wrong {
+            background-color: #ffebee !important; /* Lighter Red */
+            border-left: 5px solid var(--wrong-color) !important;
+        }
+
+        .correct-answer-card {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f1f8e9;
+            border: 1px solid var(--correct-color);
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .correct-answer-card h4 {
+            color: var(--correct-color);
+            margin-top: 0;
+            font-size: 1.2em;
+        }
+
+        .correct-answer-item {
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .correct-answer-item strong {
+            color: #388E3C;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>👉 Mr. Alaa El-Naggar مستر علاء النجار</h1>
+        <p>Interactive English Quiz</p>
+    </header>
+
+    <div class="container">
+        <div id="top-bar">
+            <input type="text" id="student-name-input" placeholder="Type your full name here" required>
+            <div id="timer">60:00</div>
+        </div>
+
+        <form id="quiz-form">
+            <h2>1. Choose the correct answer from a, b, c or d.</h2>
+            
+            <div class="question-card" data-q-id="1">
+                <h3>1. I need to check my phone for any important __________.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q1" value="books"> a) books</label>
+                    <label><input type="radio" name="q1" value="messages"> b) messages</label>
+                    <label><input type="radio" name="q1" value="newspapers"> c) newspapers</label>
+                    <label><input type="radio" name="q1" value="litters"> d) litters</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="2">
+                <h3>2. My laptop has a __________ that I use for online meetings.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q2" value="webcam"> a) webcam</label>
+                    <label><input type="radio" name="q2" value="printer"> b) printer</label>
+                    <label><input type="radio" name="q2" value="mouse"> c) mouse</label>
+                    <label><input type="radio" name="q2" value="keyboard"> d) keyboard</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="3">
+                <h3>3. I __________ my keys because I always put them in the same place.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q3" value="lose never"> a) lose never</label>
+                    <label><input type="radio" name="q3" value="always lose"> b) always lose</label>
+                    <label><input type="radio" name="q3" value="never lose"> c) never lose</label>
+                    <label><input type="radio" name="q3" value="lose always"> d) lose always</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="4">
+                <h3>4. Where __________ your best friend live?</h3>
+                <div class="options">
+                    <label><input type="radio" name="q4" value="do"> a) do</label>
+                    <label><input type="radio" name="q4" value="does"> b) does</label>
+                    <label><input type="radio" name="q4" value="are"> c) are</label>
+                    <label><input type="radio" name="q4" value="is"> d) is</label>
+                </div>
+            </div>
+            
+            <h2>2. Read and complete using the words from the following list: (screen - achieve - headphones - website - projects)</h2>
+            <p>To (1)__________ good results in my studies, I use technology. I find information for my (2)__________ on a trusted science (3)__________. When I study in a noisy place, I wear my (4)__________ to help me concentrate.</p>
+
+            <div class="question-card" data-q-id="5">
+                <h3>1. To (1)__________ good results...</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Your Answer:</label>
+                    <input type="text" name="q5" placeholder="Type one word here">
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="6">
+                <h3>2. I find information for my (2)__________ ...</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Your Answer:</label>
+                    <input type="text" name="q6" placeholder="Type one word here">
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="7">
+                <h3>3. on a trusted science (3)__________ ...</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Your Answer:</label>
+                    <input type="text" name="q7" placeholder="Type one word here">
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="8">
+                <h3>4. I wear my (4)__________ to help me concentrate.</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Your Answer:</label>
+                    <input type="text" name="q8" placeholder="Type one word here">
+                </div>
+            </div>
+
+            <h2>3. Read the following text, then answer the questions.</h2>
+            <div class="question-card" style="border-left: 5px solid #FF9800; background-color: #fff3e0;">
+                <p>Salma enjoys her digital life. Every morning, she starts her day by checking messages on her smartphone. At breakfast, she uses her tablet to watch short, funny videos. At her school, they have a modern library with computers where students can search for information. Salma often uses these computers for her history assignments. She thinks technology is **amazing**, but her parents remind her to take breaks and spend time outdoors. Salma agrees it is important to balance her time online with other activities like reading a book or playing sports with her friends.</p>
+            </div>
+            
+            <h3>a) Choose the correct answer from a, b, c or d.</h3>
+
+            <div class="question-card" data-q-id="9">
+                <h3>1. Salma uses her tablet to watch short, funny videos at:</h3>
+                <div class="options">
+                    <label><input type="radio" name="q9" value="lunch"> a) lunch</label>
+                    <label><input type="radio" name="q9" value="dinner"> b) dinner</label>
+                    <label><input type="radio" name="q9" value="breakfast"> c) breakfast</label>
+                    <label><input type="radio" name="q9" value="school"> d) school</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="10">
+                <h3>2. The underlined word "amazing" means very:</h3>
+                <div class="options">
+                    <label><input type="radio" name="q10" value="normal"> a) normal</label>
+                    <label><input type="radio" name="q10" value="boring"> b) boring</label>
+                    <label><input type="radio" name="q10" value="good"> c) good</label>
+                    <label><input type="radio" name="q10" value="difficult"> d) difficult</label>
+                </div>
+            </div>
+
+            <h3>b) Answer the following questions.</h3>
+
+            <div class="question-card" data-q-id="11">
+                <h3>3. Where does Salma search for information for her history assignments?</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Your Answer:</label>
+                    <input type="text" name="q11" placeholder="Type your answer here">
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="12">
+                <h3>4. What do Salma's parents remind her to do?</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Your Answer:</label>
+                    <input type="text" name="q12" placeholder="Type your answer here">
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="13">
+                <h3>5. What does Salma think is important to do besides using technology?</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Your Answer:</label>
+                    <input type="text" name="q13" placeholder="Type your answer here">
+                </div>
+            </div>
+
+            <h2>4. Rewrite the following sentences.</h2>
+
+            <div class="question-card" data-q-id="14">
+                <h3>1. The library never opens on Fridays. (Use: doesn't)</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Your Answer:</label>
+                    <input type="text" name="q14" placeholder="Type the rewritten sentence here">
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="15">
+                <h3>2. The lesson finishes at two o'clock. (Use: When)</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Your Answer:</label>
+                    <input type="text" name="q15" placeholder="Type the question starting with 'When' here">
+                </div>
+            </div>
+
+            <h2>5. Complete the sentences with the correct form of the verb.</h2>
+
+            <div class="question-card" data-q-id="16">
+                <h3>1. She (be) always tired after work.</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Correct Form:</label>
+                    <input type="text" name="q16" placeholder="Type the corrected verb(s) here">
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="17">
+                <h3>2. My grandfather rarely (use) the internet.</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Correct Form:</label>
+                    <input type="text" name="q17" placeholder="Type the corrected verb(s) here">
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="18">
+                <h3>3. I usually (finishing) my work at 5 p.m.</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Correct Form:</label>
+                    <input type="text" name="q18" placeholder="Type the corrected verb(s) here">
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="19">
+                <h3>4. She (not like) cold weather.</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Correct Form:</label>
+                    <input type="text" name="q19" placeholder="Type the corrected verb(s) here">
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="20">
+                <h3>5. What time (do) the shop close?</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Correct Form:</label>
+                    <input type="text" name="q20" placeholder="Type the corrected verb(s) here">
+                </div>
+            </div>
+
+            <h2>6. Complete the following dialog.</h2>
+            <div class="question-card" style="border-left: 5px solid #00BCD4; background-color: #e0f7fa;">
+                <p>Ziad and Omar are talking about digital devices.</p>
+                <p>Ziad: (1)__________ digital device do you use the most?</p>
+                <p>Omar: I use my smartphone the most.</p>
+                <p>Ziad: (2)__________ do you use it?</p>
+                <p>Omar: I use it in the morning to check messages and in the evening to chat with friends.</p>
+                <p>Ziad: And why do you (3)__________ it?</p>
+                <p>Omar: I use it to stay connected with people and for entertainment.</p>
+                <p>Ziad: Do you use it for (4)__________?</p>
+                <p>Omar: Yes, sometimes I use it to look up words or watch educational videos.</p>
+            </div>
+
+            <div class="question-card" data-q-id="21">
+                <h3>1. Ziad: (1)__________ digital device do you use the most?</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Dialog Answer (1):</label>
+                    <input type="text" name="q21" placeholder="Type one word here">
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="22">
+                <h3>2. Ziad: (2)__________ do you use it?</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Dialog Answer (2):</label>
+                    <input type="text" name="q22" placeholder="Type one word here">
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="23">
+                <h3>3. Ziad: And why do you (3)__________ it?</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Dialog Answer (3):</label>
+                    <input type="text" name="q23" placeholder="Type one word here">
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="24">
+                <h3>4. Ziad: Do you use it for (4)__________?</h3>
+                <div class="text-entry-container">
+                    <label class="text-entry-label">Dialog Answer (4):</label>
+                    <input type="text" name="q24" placeholder="Type one word here">
+                </div>
+            </div>
+
+            <button type="button" id="finish-btn">Finish Quiz</button>
+        </form>
+
+        <div id="results-container">
+            <h2>Quiz Results</h2>
+            <div id="score-display"></div>
+            <div id="feedback"></div>
+            <div id="correct-answers-summary"></div>
+            <button id="whatsapp-btn">📩 Send Your Result via WhatsApp</button>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        const correctAnswers = {
+            // Section 1: MCQ (Value is the correct radio button value)
+            q1: 'messages',
+            q2: 'webcam',
+            q3: 'never lose',
+            q4: 'does',
+
+            // Section 2, 3, 4, 5, 6: Text Entry (Value is the expected correct answer)
+            // Auto-correction function will handle minor variations. Punctuation is ignored for all text entry questions.
+            // Data Questions (Q5-Q8, Q21-Q24) are single-word answers from context.
+            // Grammar/Sentence Questions (Q14-Q20) are longer phrases/sentences.
+            
+            // Section 2: Read & Complete
+            q5: ['achieve'],
+            q6: ['projects'],
+            q7: ['website'],
+            q8: ['headphones'],
+
+            // Section 3: Reading Comprehension
+            q9: 'breakfast', // MCQ
+            q10: 'good', // MCQ
+            q11: ['in a modern library with computers at her school', 'in the modern library at her school', 'in the library at school', 'at school library computers'],
+            q12: ['to take breaks and spend time outdoors', 'to take a break and spend time outdoors', 'to take breaks and spend time outside','to take break'],
+            q13: ['reading a book or playing sports with her friends', 'to balance her time online with other activities', 'to balance her time online', 'reading a book or playing sports'],
+
+            // Section 4: Rewrite
+            q14: ['The library doesn\'t open on Fridays', 'The library does not open on Fridays'],
+            q15: ['When does the lesson finish?', 'When does the lesson finish at two o\'clock?'], // Accept simple question structure
+
+            // Section 5: Correct Form
+            q16: ['is'],
+            q17: ['uses'],
+            q18: ['finish'],
+            q19: ['doesn\'t like', 'does not like'],
+            q20: ['does'],
+
+            // Section 6: Dialog
+            q21: ['Which' , 'what'],
+            q22: ['When', 'How often'],
+            q23: ['use'],
+            q24: ['studying', 'education', 'school'], // Broad acceptance for context
+        };
+
+        const totalQuestions = Object.keys(correctAnswers).length;
+        let timerInterval;
+        const totalTimeSeconds = 60 * 60; // 60 minutes
+        let timeRemaining = totalTimeSeconds;
+        let quizFinished = false;
+
+        // --- UTILITY FUNCTIONS ---
+
+        // Function to normalize strings for comparison (case-insensitive, space/punctuation agnostic)
+        function normalizeAnswer(str, isDataQuestion = false) {
+            if (!str) return '';
+            // Lowercase and trim
+            str = str.toLowerCase().trim();
+            // Remove extra spaces
+            str = str.replace(/\s+/g, ' ');
+            
+            // For data questions (single word/phrase from context), remove punctuation completely
+            // For grammar/sentence questions, only remove punctuation if requested, but generally keep it simple.
+            // Based on prompt: "In data questions punctuations marks are not required in the answers."
+            if (isDataQuestion) {
+                // Remove all non-word characters (except spaces for multi-word data answers like 'never lose')
+                str = str.replace(/[^a-z0-9\s]/g, '');
+            } else {
+                 // For sentence/grammar questions, we accept simple forms, but remove trailing punctuation
+                 str = str.replace(/[.!?]$/, '');
+            }
+            return str;
+        }
+        
+        // Function to check if a student's answer is correct
+        function isCorrect(questionId, studentAnswer) {
+            const correctValue = correctAnswers[questionId];
+            
+            if (!studentAnswer) {
+                return false;
+            }
+
+            if (Array.isArray(correctValue)) {
+                // Text entry/Grammar question
+                // Determine if it's a short 'data' question (Q5-Q8, Q21-Q24) or a longer sentence (Q11-Q20)
+                const isDataQuestion = (parseInt(questionId.substring(1)) >= 5 && parseInt(questionId.substring(1)) <= 8) || (parseInt(questionId.substring(1)) >= 21 && parseInt(questionId.substring(1)) <= 24);
+                
+                const normalizedStudentAnswer = normalizeAnswer(studentAnswer, isDataQuestion);
+
+                for (const potentialAnswer of correctValue) {
+                    if (normalizedStudentAnswer === normalizeAnswer(potentialAnswer, isDataQuestion)) {
+                        return true;
+                    }
+                }
+                return false;
+            } else {
+                // MCQ question
+                return studentAnswer.toLowerCase() === correctValue.toLowerCase();
+            }
+        }
+
+        // --- TIMER LOGIC ---
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timer').textContent = 'Time Up!';
+                    if (!quizFinished) {
+                        finishQuiz();
+                    }
+                }
+            }, 1000);
+        }
+
+        // --- MAIN QUIZ FUNCTIONALITY ---
+
+        function finishQuiz() {
+            if (quizFinished) return;
+            quizFinished = true;
+            clearInterval(timerInterval);
+            document.getElementById('finish-btn').disabled = true;
+
+            const form = document.getElementById('quiz-form');
+            const studentName = document.getElementById('student-name-input').value || 'Student';
+            let score = 0;
+            const wrongAnswers = [];
+            const correctAnswersMap = [];
+
+            // 1. Iterate through all questions
+            for (let i = 1; i <= totalQuestions; i++) {
+                const qId = 'q' + i;
+                const card = document.querySelector(`[data-q-id="${i}"]`);
+                if (!card) continue;
+
+                let studentAnswer;
+                let correctDisplayValue;
+                const expectedAnswer = correctAnswers[qId];
+
+                // Determine student answer and correct display value
+                if (card.querySelector('input[type="radio"]')) {
+                    // MCQ
+                    const checkedRadio = form.querySelector(`input[name="${qId}"]:checked`);
+                    studentAnswer = checkedRadio ? checkedRadio.value : '';
+                    correctDisplayValue = expectedAnswer;
+
+                } else if (card.querySelector('input[type="text"]')) {
+                    // Text Entry
+                    studentAnswer = card.querySelector(`input[name="${qId}"]`).value;
+                    // For display, use the primary correct answer or the array itself
+                    correctDisplayValue = Array.isArray(expectedAnswer) ? expectedAnswer.join(' / ') : expectedAnswer;
+                }
+
+                // 2. Check correctness
+                const isAnsCorrect = isCorrect(qId, studentAnswer);
+
+                // 3. Apply highlighting
+                if (isAnsCorrect) {
+                    score++;
+                    card.classList.add('highlight-correct');
+                } else {
+                    card.classList.add('highlight-wrong');
+                    wrongAnswers.push({
+                        id: i,
+                        question: card.querySelector('h3').textContent.trim(),
+                        student: studentAnswer || '(Not Answered)',
+                        correct: correctDisplayValue
+                    });
+                }
+                
+                // Collect all correct answers for summary card
+                correctAnswersMap.push({
+                    id: i,
+                    question: card.querySelector('h3').textContent.trim(),
+                    correct: correctDisplayValue
+                });
+            }
+
+            // 4. Display Results
+            const percentage = (score / totalQuestions) * 100;
+            let feedbackText = '';
+
+            if (percentage === 100) {
+                feedbackText = '🌟 Excellent!';
+            } else if (percentage >= 75) {
+                feedbackText = '👍 Good job!';
+            } else {
+                feedbackText = '💪 Keep practicing!';
+            }
+
+            document.getElementById('score-display').textContent = `${score} / ${totalQuestions}`;
+            document.getElementById('feedback').textContent = feedbackText;
+            document.getElementById('results-container').style.display = 'block';
+            document.getElementById('whatsapp-btn').style.display = 'block';
+
+            // 5. Generate Correct Answers Summary Card
+            let summaryHTML = '<div class="correct-answer-card"><h4>Correct Answers Summary</h4>';
+            wrongAnswers.forEach(item => {
+                summaryHTML += `<div class="correct-answer-item"><strong>Q${item.id}:</strong> ${item.question.split('.').slice(1).join('.') || item.question} <br> <strong>Correct:</strong> ${item.correct}</div>`;
+            });
+            summaryHTML += '</div>';
+            
+            // Only show the summary card if there were wrong answers
+            if (wrongAnswers.length > 0) {
+                document.getElementById('correct-answers-summary').innerHTML = summaryHTML;
+            } else {
+                document.getElementById('correct-answers-summary').innerHTML = '';
+            }
+
+            // 6. Set up WhatsApp button
+            setupWhatsApp(studentName, score, totalQuestions, wrongAnswers);
+        }
+
+        function setupWhatsApp(name, score, total, wrongItems) {
+            const whatsappBtn = document.getElementById('whatsapp-btn');
+            const resultMsg = `Hello, I’m ${name}.\nMy score is ${score}/${total}.`;
+            let reportMsg = `\n\nDetailed Report of Wrong Answers (${wrongItems.length}):`;
+
+            if (wrongItems.length > 0) {
+                wrongItems.forEach(item => {
+                    const qText = item.question.length > 50 ? item.question.substring(0, 50) + '...' : item.question;
+                    reportMsg += `\n\nQ${item.id}: ${qText}\nYour Answer: ${item.student}\nCorrect Answer(s): ${item.correct}`;
+                });
+            } else {
+                reportMsg = '\n\nAll answers were correct! Great job!';
+            }
+
+            const fullMessage = encodeURIComponent(resultMsg + reportMsg);
+            const whatsappURL = `https://wa.me/+201500073600?text=${fullMessage}`;
+            
+            whatsappBtn.onclick = () => {
+                window.open(whatsappURL, '_blank');
+            };
+        }
+
+        // --- EVENT LISTENERS ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Start the timer immediately upon load
+            startTimer();
+            
+            // Attach finish function to button click
+            document.getElementById('finish-btn').addEventListener('click', finishQuiz);
+            
+            // Prevent form submission
+            document.getElementById('quiz-form').addEventListener('submit', (e) => e.preventDefault());
+        });
+
+    </script>
+
+</body>
+</html>
